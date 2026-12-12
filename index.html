@@ -48,6 +48,55 @@ let shoe=shoes[index];
 let existing=cart.find(x=>x.name===shoe.name&&x.size===size);
 if(existing)existing.qty++;
 else cart.push({...shoe,size,qty:1});
+const shoes=[
+{name:"GEL-KAYANO 20 WHITE / BLUE",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A884_100_SL_LT_GLB?$sfcc-product$="},
+{name:"GEL-KAYANO 20 CREAM",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A388_021_SL_LT_GLB?$sfcc-product$="},
+{name:"GEL-KAYANO 20 WHITE / SILVER",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A388_103_SL_LT_GLB?$sfcc-product$="},
+{name:"GEL-KAYANO 20 GREY",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A388_027_SL_LT_GLB?$sfcc-product$="},
+{name:"GEL-KAYANO 20 WHITE / GREEN",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A388_110_SL_LT_GLB?$sfcc-product$="},
+{name:"GEL-KAYANO 20 BLUE / SILVER",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A388_401_SL_LT_GLB?$sfcc-product$="},
+{name:"GEL-KAYANO 20 BLACK / SILVER",brand:"ASICS",category:"Retro",price:100,image:"https://images.asics.com/is/image/asics/1203A388_005_SL_LT_GLB?$sfcc-product$="}
+];
+
+let cart=[];
+let selected="All";
+
+function render(){
+let term=document.getElementById("search").value.toLowerCase();
+let filtered=shoes.filter(s=>
+(selected==="All"||s.brand===selected||s.category===selected)&&
+(s.name.toLowerCase().includes(term)||s.brand.toLowerCase().includes(term))
+);
+document.getElementById("products").innerHTML=filtered.map(s=>`
+<div class="product">
+<img src="${s.image}" alt="${s.name}">
+<div class="info">
+<h3>${s.name}</h3>
+<p>${s.brand} | Retro sneaker collection</p>
+<div class="price">$100.00 AUD</div>
+<select class="size" id="size${shoes.indexOf(s)}">
+<option value="">Select shoe size</option>
+${[6,7,8,9,10,11,12,13].map(n=>`<option value="${n}">AU ${n}</option>`).join("")}
+</select>
+<button class="add" onclick="add(${shoes.indexOf(s)})">ADD TO CART</button>
+</div>
+</div>`).join("")||"<p>No sneakers found.</p>";
+}
+
+function filter(value,btn){
+selected=value;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function add(index){
+let size=document.getElementById("size"+index).value;
+if(!size){alert("Please select a shoe size.");return;}
+let shoe=shoes[index];
+let existing=cart.find(x=>x.name===shoe.name&&x.size===size);
+if(existing)existing.qty++;
+else cart.push({...shoe,size,qty:1});
 update();
 alert(shoe.name+" added to your cart!");
 }
@@ -74,3 +123,33 @@ alert("Welcome to SoleX! Real checkout is coming soon.");
 
 render();
 update();
+
+update();
+alert(shoe.name+" added to your cart!");
+}
+
+function update(){
+document.getElementById("count").textContent=cart.reduce((n,x)=>n+x.qty,0);
+document.getElementById("items").innerHTML=cart.length?cart.map((x,i)=>`
+<div class="cartrow">
+<div><strong>${x.name}</strong><p>AU size ${x.size} × ${x.qty}</p><p>$${(x.price*x.qty).toFixed(2)}</p></div>
+<button onclick="removeItem(${i})">Remove</button>
+</div>`).join(""):"Your cart is empty.";
+let total=cart.reduce((n,x)=>n+x.price*x.qty,0);
+document.getElementById("total").textContent="Total: $"+total.toFixed(2)+" AUD";
+}
+
+function removeItem(i){cart.splice(i,1);update();}
+function openCart(){document.getElementById("overlay").classList.add("show");}
+function closeCart(){document.getElementById("overlay").classList.remove("show");}
+
+function checkout(){
+if(!cart.length){alert("Your cart is empty.");return;}
+alert("Welcome to SoleX! Real checkout is coming soon.");
+}
+
+render();
+update();
+</script>
+</body>
+</html>
